@@ -2,6 +2,10 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+
+# Embed TrueType (Type 42) fonts instead of Type 3: IEEE PDF eXpress / Xplore checks prefer no Type 3 fonts.
+plt.rcParams['pdf.fonttype'] = 42
+plt.rcParams['ps.fonttype'] = 42
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 from PIL import Image
 
@@ -32,8 +36,10 @@ ax1.axis('off')
 ax1.set_title('(a) Clinical Tele-Radiology QoS Paradox', fontweight='bold', fontsize=11, pad=12)
 
 fig_dir = os.path.dirname(os.path.abspath(__file__))
-img_ref = Image.open(os.path.join(fig_dir, 'ref_stroke_crop.png')).convert('RGB')
-img_recon = Image.open(os.path.join(fig_dir, 'recon_erased_crop.png')).convert('RGB')
+# Real crops of the audit pair shown in Fig. 4 (fastMRI FLAIR, 64 mm^3 lesion, R = 8), written by
+# generate_fig6_case.py: fully sampled reference with the lesion, and the zero-filled reconstruction that misses it.
+img_ref = Image.open(os.path.join(fig_dir, 'fig1_real_ref.png')).convert('RGB')
+img_recon = Image.open(os.path.join(fig_dir, 'fig1_real_recon.png')).convert('RGB')
 
 img_ref = img_ref.resize((240, 240), Image.Resampling.LANCZOS)
 img_recon = img_recon.resize((240, 240), Image.Resampling.LANCZOS)
@@ -56,7 +62,7 @@ ax1.add_artist(ab_ref)
 
 ax1.text(17.5, 47.0, r"$\mathbf{X}$ (Reference Scan)", ha='center', va='center',
          fontsize=7.2, fontweight='bold', color='#0f172a')
-ax1.text(17.5, 42.0, "(Acute 5.8 mm Stroke)", ha='center', va='center',
+ax1.text(17.5, 42.0, r"(64 mm$^3$ Lesion, $z = 8.3$)", ha='center', va='center',
          fontsize=6.5, fontstyle='italic', color='#475569')
 
 # 2. Channel Block [x in 39.5 to 60.5] (width 21.0, center 50.0)
@@ -92,7 +98,7 @@ ax1.add_patch(card_rx)
 hdr_rx = patches.Rectangle((66.5, 91.0), 32.0, 6.5,
                            facecolor='#0f172a', edgecolor='none')
 ax1.add_patch(hdr_rx)
-ax1.text(82.5, 94.25, "RECEIVER (Hospital Edge AI)", ha='center', va='center',
+ax1.text(82.5, 94.25, "RECEIVER (Hospital Edge)", ha='center', va='center',
          fontsize=6.0, fontweight='bold', color='#ffffff')
 
 im_box_recon = OffsetImage(img_recon, zoom=0.275)
@@ -102,7 +108,7 @@ ax1.add_artist(ab_recon)
 
 ax1.text(82.5, 47.0, r"$\hat{\mathbf{X}}$ (Reconstructed Scan)", ha='center', va='center',
          fontsize=7.2, fontweight='bold', color='#991b1b')
-ax1.text(82.5, 42.0, "(Pathology Silently Erased)", ha='center', va='center',
+ax1.text(82.5, 42.0, r"(Silently Erased, $z = 1.7$)", ha='center', va='center',
          fontsize=6.5, fontweight='bold', color='#dc2626')
 
 # ----------------- BOTTOM AUDIT MATRIX [y in 2 to 34] -----------------
@@ -123,7 +129,7 @@ box_gate1 = patches.Rectangle((3.0, 4.0), 30.5, 21.5,
 ax1.add_patch(box_gate1)
 ax1.text(18.25, 22.0, "Image-Domain QoS Gate", ha='center', va='center',
          fontsize=6.8, fontweight='bold', color='#166534')
-ax1.text(18.25, 17.0, r"$|\Delta\mathrm{PSNR}| = 0.031\,\mathrm{dB} < 0.1\,\mathrm{dB}$", ha='center', va='center',
+ax1.text(18.25, 17.0, r"$|\Delta\mathrm{PSNR}| = 0.054\,\mathrm{dB} < 0.1\,\mathrm{dB}$", ha='center', va='center',
          fontsize=6.3, color='#334155')
 
 badge_pass1 = patches.Rectangle((5.5, 6.0), 25.5, 8.5,
@@ -140,7 +146,7 @@ box_gate2 = patches.Rectangle((34.75, 4.0), 30.5, 21.5,
 ax1.add_patch(box_gate2)
 ax1.text(50.0, 22.0, r"Residual Gate ($\|\mathbf{A}\hat{\mathbf{X}} - \mathbf{Y}\|_2$)", ha='center', va='center',
          fontsize=6.8, fontweight='bold', color='#166534')
-ax1.text(50.0, 17.0, r"$\Delta\mathrm{Res} < 10^{-8} < \sigma_\eta$", ha='center', va='center',
+ax1.text(50.0, 17.0, r"Relative change $\Delta\mathrm{Res} = 0.09\,\%$", ha='center', va='center',
          fontsize=6.3, color='#334155')
 
 badge_pass2 = patches.Rectangle((37.25, 6.0), 25.5, 8.5,
@@ -148,7 +154,7 @@ badge_pass2 = patches.Rectangle((37.25, 6.0), 25.5, 8.5,
 ax1.add_patch(badge_pass2)
 ax1.text(50.0, 11.2, "PASSED", ha='center', va='center',
          fontsize=7.2, fontweight='bold', color='#15803d')
-ax1.text(50.0, 7.8, "(Within Scanner Noise Floor)", ha='center', va='center',
+ax1.text(50.0, 7.8, "(Residual Barely Moves)", ha='center', va='center',
          fontsize=5.8, color='#166534')
 
 # Col 3: Clinical Ground Truth [x in 66.5 to 97.0]
@@ -157,7 +163,7 @@ box_gate3 = patches.Rectangle((66.5, 4.0), 30.5, 21.5,
 ax1.add_patch(box_gate3)
 ax1.text(81.75, 22.0, "Clinical Task Ground Truth", ha='center', va='center',
          fontsize=6.8, fontweight='bold', color='#991b1b')
-ax1.text(81.75, 17.0, r"CHO Score: $z = 1.05 < z_{\mathrm{crit}} = 1.5$", ha='center', va='center',
+ax1.text(81.75, 17.0, r"CHO Score: $z = 1.7 < z_{\mathrm{miss}} = 2.0$", ha='center', va='center',
          fontsize=6.3, color='#334155')
 
 badge_fail = patches.Rectangle((69.0, 6.0), 25.5, 8.5,

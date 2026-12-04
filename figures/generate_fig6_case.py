@@ -103,6 +103,23 @@ def main():
         (tr, "magma", tmax, "(d) Transfer in (c)", None),
         (lv, "magma", tmax, "(e) Inserted lesion", None),
     ]
+    # Square crops of the same pair for Fig. 1(a): reference with the lesion, and the zero-filled reconstruction
+    # that misses it, on one grey scale, with the lesion site circled (dashed).
+    from PIL import Image, ImageDraw
+
+    def crop_png(img, path, size=240):
+        a = (np.clip(img / vmax, 0, 1) * 255).astype(np.uint8)
+        im = Image.fromarray(a).convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+        s = size / img.shape[0]
+        cx, cy, r = (sc - c0 + 0.5) * s, (sr - r0 + 0.5) * s, 3.2 * rad * s
+        d = ImageDraw.Draw(im)
+        for start in range(0, 360, 24):
+            d.arc([cx - r, cy - r, cx + r, cy + r], start, start + 14, fill=(232, 65, 44), width=3)
+        im.save(path)
+
+    crop_png(win(X_cf), os.path.join(a.out, "fig1_real_ref.png"))
+    crop_png(win(zf_cf), os.path.join(a.out, "fig1_real_recon.png"))
+
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"],
                          "font.size": 7.5, "pdf.fonttype": 42})
     fig, axs = plt.subplots(1, 5, figsize=(7.0, 1.56))

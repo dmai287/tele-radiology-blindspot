@@ -208,16 +208,23 @@ python scripts/csa_observer.py
 ```
 
 ### 6. Regenerate Paper Figures
+Run from the repository root. The numbers are the figure numbers in the camera-ready PDF.
 ```bash
-# Generate Figure 1 (Dual mechanism of the QoS illusion diagram and spectra)
+# Fig. 4 first: one real audit pair (needs the csa-audit package and its case pack, plus sigpy and scikit-image);
+#        it also writes figures/fig1_real_ref.png and fig1_real_recon.png, the crops used in Fig. 1(a)
+python figures/generate_fig6_case.py
+
+# Fig. 1: dual mechanism of the QoS illusion; panel (a) shows the real pair of Fig. 4
 python figures/generate_fig1_redrawn.py
 
-# Generate Figure 2 (Rate-distortion vs. silent erasure curves)
-python figures/generate_fig2.py
+# Fig. 2: four-layer architecture (draw.io diagram rendered in headless Microsoft Edge;
+#         needs scratch/viewer-static.min.js; writes the .drawio, a 3x PNG and the PDF)
+python figures/generate_fig4_drawio.py
 
-# Generate Figure 4 (4-Layer Diagnostic-Aware Architecture)
-python figures/generate_fig4_architecture.py
+# Fig. 3: rate-distortion vs. silent erasure, from data/exp1_classical_R468.csv
+python figures/generate_fig2.py
 ```
+The matplotlib figures embed TrueType (Type 42) fonts, so the compiled PDF contains no Type 3 fonts for IEEE PDF eXpress.
 
 ### 7. Compile the LaTeX Paper
 Compile the publication-ready 6-page IEEEtran manuscript:

@@ -2,6 +2,10 @@ import os
 import pandas as pd
 import matplotlib.pyplot as plt
 
+# Embed TrueType (Type 42) fonts instead of Type 3: IEEE PDF eXpress / Xplore checks prefer no Type 3 fonts.
+plt.rcParams['pdf.fonttype'] = 42
+plt.rcParams['ps.fonttype'] = 42
+
 script_dir = os.path.dirname(os.path.abspath(__file__))
 repo_dir = os.path.dirname(script_dir)
 csv_path = os.path.join(repo_dir, "data", "exp1_classical_R468.csv")
